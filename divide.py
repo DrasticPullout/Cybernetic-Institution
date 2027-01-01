@@ -18,13 +18,25 @@ K, S, MAX, NEV, HAZ, CAPACITY, BLOCK, HIGH = 6, 6, 120, 6000, .0005, 2, 750, 10
 T0, LOOK, AWAKE, COLD, BIRTH, SEED, SHARE, REAL, P0, TRIAL, NF = 50., .01, .01, 2.5, .5, .0003, .5, .05, .5, 150, 4
 NAMES = ["by selection", "written rule: fed, good, overloaded", "when rich (the old rule)", "never"]; WHY = ["constant", "undone work", "being good", "being rich"]
 @njit(cache=True)
-def life(v, world, seed, t, tell):
-    """Returns final treasury, mean awake, awake when busy, awake when quiet, work done of work worth doing, divisions, learned weights. tell collects divisions by how much work was undone."""
-    np.random.seed(2 * seed); pat = np.zeros((NEV, K), np.int64); eff = np.zeros((NEV, K)); load = np.zeros((NEV, K), np.int64)
+def draw(combo):
+    a = np.random.randint(S); m = 1 << a
+    if combo and np.random.random() < .5: m |= 1 << ((a + np.random.randint(1, S)) % S)
+    return m
+@njit(cache=True)
+def sign(x, m):
+    s = 1.
+    while m:
+        if not x & m & -m: s = -s
+        m &= m - 1
+    return s
+@njit(cache=True)
+def life(v, world, seed, t, tell, combo=False):
+    """Returns final treasury, mean awake, awake when busy, awake when quiet, work done of work worth doing, divisions, learned weights. tell collects divisions by how much work was undone. combo: half the patterns are the product of two readings (used by three.py)."""
+    np.random.seed(2 * seed); think = .001 if combo else 0.; pat = np.zeros((NEV, K), np.int64); eff = np.zeros((NEV, K)); load = np.zeros((NEV, K), np.int64)
     for k in range(K):
         a = 0; e = 0.; n = 1
         for i in range(NEV):
-            if i == 0 or np.random.random() < HAZ: a = np.random.randint(S); e = np.random.uniform(.7, 1.4) * (1 if np.random.random() < .5 else -1)
+            if i == 0 or np.random.random() < HAZ: a = draw(combo); e = np.random.uniform(.7, 1.4) * (1 if np.random.random() < .5 else -1)
             if i % BLOCK == 0: n = 1 if world == 1 else HIGH if world == 2 else (HIGH if np.random.random() < .5 else 1)
             pat[i, k] = a; eff[i, k] = e; load[i, k] = n
     M = np.random.uniform(.1, .9, (NEV, K, HIGH)); U = np.random.random((NEV, K, HIGH)); X = np.random.randint(0, 1 << S, (NEV, K, HIGH))
@@ -57,8 +69,8 @@ def life(v, world, seed, t, tell):
             if st[j] != 1: continue
             k = kd[j]; g = 0.; r = 0.
             for a in range(did[j]):
-                n = take[j, a]; m = M[i, k, n]; lm = math.log(m / (1 - m)); y = U[i, k, n] < sg(lm + eff[i, k] * (1 if X[i, k, n] >> pat[i, k] & 1 else -1)); s = 1. if X[i, k, n] >> ey[j] & 1 else -1.; p = sg(lm + pi[j] * w[j] * s); x, up, co, _ = bet(p, m); x = min(x, max(0., T) / 20); x *= (1. if up == y else 0.) / co - 1; r += x; T += x; g += math.log((p if y else 1 - p) / (m if y else 1 - m)); done += ey[j] == pat[i, k] and pi[j] > .5 and pay(t, eff[i, k]) > price
-                p = sg(lm + w[j] * s); h = p * (1 - p); P[j] /= 1 + P[j] * h; w[j] += P[j] * s * ((1. if y else 0.) - p); x = price * (1 + .05 * np.random.normal()); h = V[j] / (V[j] + 1e-6); c[j] += h * (x - c[j]); V[j] *= 1 - h; en[j] -= x; net[j] -= x
+                n = take[j, a]; m = M[i, k, n]; lm = math.log(m / (1 - m)); y = U[i, k, n] < sg(lm + eff[i, k] * sign(X[i, k, n], pat[i, k])); s = sign(X[i, k, n], ey[j]); p = sg(lm + pi[j] * w[j] * s); x, up, co, _ = bet(p, m); x = min(x, max(0., T) / 20); x *= (1. if up == y else 0.) / co - 1; r += x; T += x; g += math.log((p if y else 1 - p) / (m if y else 1 - m)); done += ey[j] == pat[i, k] and pi[j] > .5 and pay(t, eff[i, k]) > price
+                p = sg(lm + w[j] * s); h = p * (1 - p); P[j] /= 1 + P[j] * h; w[j] += P[j] * s * ((1. if y else 0.) - p); x = price * (1 + .05 * np.random.normal()); h = V[j] / (V[j] + 1e-6); c[j] += h * (x - c[j]); V[j] *= 1 - h; en[j] -= x + think; net[j] -= x + think
             made += r; only = 1.
             if did[j]:                                                     # the part of its work no proven cell had room for
                 spare = free[k] - (CAPACITY - did[j] if pi[j] > .5 else 0); only = max(0., did[j] - spare) / did[j]
@@ -80,7 +92,7 @@ def life(v, world, seed, t, tell):
             if j < 0 or np.random.random() < .5:
                 for z in range(MAX):
                     if st[z] == 0: j = z; break
-                if j >= 0 and (st[j] == 0 or abs(w[j]) < .3): kd[j] = np.random.randint(K); ey[j] = np.random.randint(S); w[j] = 0.; P[j] = P0; c[j] = LOOK; V[j] = 1e-4
+                if j >= 0 and (st[j] == 0 or abs(w[j]) < .3): kd[j] = np.random.randint(K); ey[j] = draw(combo); w[j] = 0.; P[j] = P0; c[j] = LOOK; V[j] = 1e-4
             if j >= 0: st[j] = 1; en[j] = BIRTH; use[j] = net[j] = 0.; born[j] = -1; T -= BIRTH
         j = np.random.randint(MAX)                                         # one cell a step may choose to divide
         if v < 3 and st[j] == 1 and en[j] > BIRTH:

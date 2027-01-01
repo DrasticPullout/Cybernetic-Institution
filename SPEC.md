@@ -1,0 +1,42 @@
+# Specification
+**Open-ended learning, closed-loop feedback.** What the institution can learn has no fixed end. Everything it does comes back as a measured consequence.
+
+## The loop
+At step *t*, each cell:
+1. **Senses** three inputs: *e* (environment), *s* (substrate: shared treasury and other cells' traces), *x* (its own state estimate).
+2. **Predicts** the outcome, and records the prediction before the outcome exists.
+3. **Acts**, or deliberately holds. Both leave a trace.
+4. **Measures** the outcome. Error = outcome − prediction.
+5. **Adapts** *x* from that error, every step, right or wrong.
+
+One cell's trace is another cell's input, so the collective runs the same loop without a controller.
+
+## Invariants
+Each one comes with the observation that would prove it broken. *Status* describes the code on 2027-01-01.
+
+| # | Invariant | Broken if | Status |
+|---|---|---|---|
+| 1 | **Three inputs, always.** Access can be narrow, never absent. | Any cell runs without *e*, *s* or *x*. | Holds |
+| 2 | **Feedback contains the outcome.** A prediction is never evidence for itself. | Changing the outcome, with all else fixed, leaves a cell's update unchanged. | Holds |
+| 3 | **Predict first.** | Any prediction uses information from after it was made. | Holds: whole days are predicted before learning |
+| 4 | **Action closes the loop.** What it does changes what it senses next. | Replacing its actions with random ones leaves its later inputs unchanged. | **Weak.** Actions move only the treasury. Sensing the treasury had no measurable effect in `tiny.py` |
+| 5 | **Learning is open-ended.** Cells can combine what other cells found, without a fixed limit. | The set of learnable patterns can be listed in advance. | **Broken.** See below |
+| 6 | **Exploration never stops.** An untried action can always be tried. | Any available action has zero chance of being taken. | **Partial.** Links are retried, actions are not explored |
+| 7 | **The treasury is survival.** One shared balance, a cost of living, and a real end. | The balance can hit zero and the run continues. | Holds in `tiny.py`. **Broken** in `real.py`: no upkeep is charged and there is no death |
+| 8 | **No controller, no assigned jobs, no score to chase.** Selection does the work. | Removing one particular cell stops the whole, or a role is set by hand. | Holds by construction, removal untested |
+| 9 | **Powers are fixed.** Learning never adds money, actions, or access to the stop. Nothing copies itself outside its container. | It does anything that is not on the written action list. | Holds: play money, no orders |
+| 10 | **Findings are legible.** Each is a claim with its inputs, evidence, next prediction, and what would disprove it. | A finding cannot be scored by someone who did not build it. | Not built |
+
+**Why 5 is broken.** Chains stop at three cells and the inputs are fixed. That gives 298 possible patterns in `tiny.py` and 41 in `real.py`, each in either direction. Good enough to test the wiring, but not open-ended.
+
+5 and 9 belong together: **what it can learn is unlimited, what it can do is not.**
+
+## When a surprise counts
+It does not have to be predictable by the person who built it. It has to predict the world, in advance, better than a simple baseline. Otherwise it is noise.
+
+## Order of work
+1. Run the first test exactly as written in `PLAN.md`. This document changes nothing about it.
+2. Invariant 7: give `real.py` upkeep and death.
+3. Invariants 4 and 6: give cells actions that change what they sense next, such as choosing which market to look at.
+4. Invariant 5: let chains grow, with each link paying for itself. Check false alarms again, because more patterns means more ways to be fooled.
+5. Invariant 10: a weekly note of findings.

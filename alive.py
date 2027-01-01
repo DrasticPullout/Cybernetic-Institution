@@ -29,7 +29,7 @@ def life(g, seed, mode, v, bid, ask, R):
         for n in range(N):
             bits = np.random.randint(0, 1 << S)
             for s in range(S): X[i, n, s] = R[idx[i, n], s] if s < nr else (1. if (bits >> s) & 1 else -1.)
-    np.random.seed(2 * seed + 1); place = np.empty(C, np.int64); eye = np.random.randint(0, S, C); ear = -np.ones(C, np.int64); L = np.ones(C, np.int64); eu = np.zeros(C); ed = np.zeros(C); age = np.zeros(C); need = np.zeros(C); tr = np.ones(C); order = np.arange(C); ok = np.zeros(N); redo = np.zeros(C, np.bool_); sc = np.empty(N + 1); cnt = np.zeros(N)
+    np.random.seed(2 * seed + 1); place = np.empty(C, np.int64); eye = np.random.randint(0, S, C); ear = -np.ones(C, np.int64); L = np.ones(C, np.int64); eu = np.zeros(C); ed = np.zeros(C); age = np.zeros(C); wu = np.full(C, 1 / S); wd = np.full(C, 1 / S); need = np.zeros(C); tr = np.ones(C); order = np.arange(C); ok = np.zeros(N); redo = np.zeros(C, np.bool_); sc = np.empty(N + 1); cnt = np.zeros(N); here = np.empty((N, C), np.int64); nh = np.zeros(N, np.int64)
     for c in range(C): place[c] = c % N
     T = T0; m1 = m2 = 0.; got = best = bet = 0.; deep = 0; rp = rr = np_ = nr_ = 0.
     for i in range(NEV):
@@ -41,7 +41,10 @@ def life(g, seed, mode, v, bid, ask, R):
         if T < T0: rp += rest / C; np_ += 1
         else: rr += rest / C; nr_ += 1
         if T < 1: return 0., i, got, best, deep, rp / max(np_, 1), rr / max(nr_, 1), bet
-        frac = math.exp(g[10] + g[11] * poor); need *= .95; ok *= .99; start = T
+        frac = math.exp(g[10] + g[11] * poor); need *= .95; ok *= .99; start = T; nh[:] = 0
+        for o in range(C):
+            c = order[o]; n = place[c]
+            if n >= 0: here[n, nh[n]] = c; nh[n] += 1
         for n in range(N):
             j = idx[i, n]; m = (bid[j] + ask[j]) / 2; lm = math.log(m / (1 - m)); z = 0.
             if n == ep[k] and ed_[k] > 0:
@@ -50,16 +53,15 @@ def life(g, seed, mode, v, bid, ask, R):
             pt = sg(lm + E * z); y = U[i, n] < pt; best += math.log((pt if y else 1 - pt) / (m if y else 1 - m))
             if cnt[n] == 0: continue
             up = sg(lm + E); dn = sg(lm - E); num = DOUBT * m; den = DOUBT
-            for o in range(C):                                            # a cell only ever listens to one that was there before it
-                c = order[o]
-                if place[c] != n: continue
-                tr[c] = X[i, n, eye[c]] * (tr[ear[c]] if ear[c] >= 0 else 1.); a = math.exp(eu[c] - L[c] * LS); b = math.exp(ed[c] - L[c] * LS); num += a * (up if tr[c] > 0 else dn) + b * (dn if tr[c] > 0 else up); den += a + b
+            for o in range(nh[n]):                                        # in order of arrival: a cell only ever listens to one that was there before it
+                c = here[n, o]
+                tr[c] = X[i, n, eye[c]] * (tr[ear[c]] if ear[c] >= 0 else 1.); a = wu[c]; b = wd[c]; num += a * (up if tr[c] > 0 else dn) + b * (dn if tr[c] > 0 else up); den += a + b
             q = num / den; got += math.log((q if y else 1 - q) / (m if y else 1 - m)); pa = ask[j]; pb = 1 - bid[j]; ca = pa + FEE * pa * (1 - pa); cb = pb + FEE * pb * (1 - pb); side = q - ca >= 1 - q - cb; co = ca if side else cb; e = (q if side else 1 - q) - co
             if e > 0: st = min(min(LIMIT, start / N), T0 * frac * e / (1 - co)); T += st * ((1. if side == y else 0.) / co - 1); bet += st
-            gu = math.log((up if y else 1 - up) / (m if y else 1 - m)); gd = math.log((dn if y else 1 - dn) / (m if y else 1 - m))
-            for c in range(C):
-                if place[c] != n: continue
-                a, b = (gu, gd) if tr[c] > 0 else (gd, gu); cap = L[c] * LS + 7; eu[c] = min(cap, eu[c] + a); ed[c] = min(cap, ed[c] + b); age[c] += 1; h = max(eu[c], ed[c])
+            gu = math.log((up if y else 1 - up) / (m if y else 1 - m)); gd = math.log((dn if y else 1 - dn) / (m if y else 1 - m)); fu = math.exp(gu); fd = math.exp(gd); top = math.exp(7.)
+            for o in range(nh[n]):
+                c = here[n, o]
+                a, b = (gu, gd) if tr[c] > 0 else (gd, gu); cap = L[c] * LS + 7; eu[c] = min(cap, eu[c] + a); ed[c] = min(cap, ed[c] + b); wu[c] = min(top, wu[c] * (fu if tr[c] > 0 else fd)); wd[c] = min(top, wd[c] * (fd if tr[c] > 0 else fu)); age[c] += 1; h = max(eu[c], ed[c])
                 if h > 1:
                     if ear[c] >= 0: need[ear[c]] = 1.
                     if h > L[c] * LS: ok[n] = max(ok[n], 1.); deep = max(deep, L[c])
@@ -91,6 +93,7 @@ def life(g, seed, mode, v, bid, ask, R):
                         if w == 0: break
                         j = order[np.random.randint(w)]
                         if place[j] == n and (v != 4 or L[j] < 3): ear[c] = j; L[c] = L[j] + 1; break
+                wu[c] = wd[c] = math.exp(-L[c] * LS)
                 order[w] = c; w += 1
     return T, NEV, got, best, deep, rp / max(np_, 1), rr / max(nr_, 1), bet
 @njit(parallel=True, cache=True)

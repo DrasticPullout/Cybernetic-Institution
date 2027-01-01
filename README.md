@@ -5,6 +5,7 @@ No controller, no assigned jobs, no language models inside. Play money only; not
 | File | What it is |
 |---|---|
 | `tiny.py` | Current design: one raw input, one neighbour, own memory |
+| `alive.py` | Simulation with hunger, death and chosen attention. Results are in `SPEC.md` |
 | `real.py` | The same wiring on recorded Kalshi prices: `power`, then `score` |
 | `SPEC.md` | What the institution must always do, and what would prove each rule broken |
 | `PLAN.md` | Rules for the first real test, fixed in advance |

@@ -40,3 +40,22 @@ It does not have to be predictable by the person who built it. It has to predict
 3. Invariants 4 and 6: give cells actions that change what they sense next, such as choosing which market to look at.
 4. Invariant 5: let chains grow, with each link paying for itself. Check false alarms again, because more patterns means more ways to be fooled.
 5. Invariant 10: a weekly note of findings.
+
+## Results from `alive.py` (added 2027-01-01)
+Recorded prices, invented outcomes, play money. Six evolved lineages per variant, 400 unseen worlds each. `worth` is the average of log(1 + final treasury / start), so the dead count as 0.
+
+| Variant | Worth | Alive at end | `full` better in |
+|---|---|---|---|
+| full | 0.782 | 77% | |
+| numb: cannot feel the treasury | 0.802 | 80% | 2 of 6 |
+| deaf: cannot read others' success or crowding | 0.782 | 73% | 2 of 6 |
+| short: chains stop at 3 | 0.780 | 65% | 2 of 6 |
+| stuck: cannot choose where to look, or rest | 0.262 | 17% | 6 of 6 |
+
+- **Treasury sense: failed its rule.** It needed 5 of 6, fixed in advance. Communities that evolved with it do use it: cut it afterwards and 68% survive, not 77%. Communities that evolved without it did as well another way.
+- **Choosing actions matters** (invariant 4). `stuck` loses two abilities at once, so this does not say which one matters more.
+- **Open-ended learning is allowed but did not happen** (invariant 5). The longest believed chain averaged 1.3 cells. Edges needing 3 or 4 inputs were not found.
+- **Death is real** (invariant 7): in this version the run ends below $1.
+- **Few false beliefs:** with no edge to find, no community out of 2,400 doubled its money.
+
+Not separated: every variant, `numb` included, still pays costs, can die, and cannot bet money it lacks. Only the *feeling* was removed, not the consequence.

@@ -84,3 +84,20 @@ Simulated worlds, play money, rules fixed before each first run. Each cell is a 
 - **Winter:** awake cells fell from 28 to 11 with no signal telling them to. They fell just as far when cells could not learn the cost.
 - **Nothing to find:** the full colony survived every world but shrank to $17.60. Both fixed versions always died.
 - **Limits of this test:** patterns are drawn independently, so a good cell's neighbours are no better than chance. Division had nothing to inherit. The fixed versions lack both energy and changing size, so those two are not separated.
+
+## Results from `divide.py` (added 2027-01-01)
+Simulated, play money, rules fixed before the first run. Dividing is an action: a cell predicts what a daughter would add, and the daughter's real contribution corrects that prediction. Six batches of 50 paired worlds, started with $50. In brackets: batches where selection did better.
+
+| Division | Work rises and falls | Work is scarce | Work is plentiful |
+|---|---|---|---|
+| by selection | $1,663 | $115 | $4,963 |
+| written rule: fed, good, overloaded | $1,646 (4/6) | $123 (1/6) | $5,187 (1/6) |
+| when rich (the old rule) | $1,424 (6/6) | $102 (5/6) | $3,874 (6/6) |
+| never | $980 (6/6) | $123 (1/6) | $3,587 (6/6) |
+
+1. **Passed:** with varying work, selection beat never dividing and dividing when rich in 6 of 6 batches each.
+2. **Passed:** with scarce work it kept no more cells awake than never dividing (2.1 and 2.2).
+3. **Failed:** it did not learn the three conditions by itself. With varying work, the weight on undone work was above zero in 51% of worlds, on being good in 48%, on being rich in 15%. The rule needed 80% each.
+
+- The written rule reached about the same result with a third of the divisions (14, not 47). Selection pays for its mistakes.
+- **Open problem:** the colony stays small, about 12 cells, and does 15% of the worthwhile work. It barely shrinks when work is quiet. Slower credit, bigger reserves and more chances to divide did not fix it (60 worlds each).

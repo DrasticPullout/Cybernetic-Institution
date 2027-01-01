@@ -8,6 +8,7 @@ No controller, no assigned jobs, no language models inside. Play money only; not
 | `alive.py` | Simulation with hunger, death and chosen attention. Results are in `SPEC.md` |
 | `cell.py` | One cell as a small world model that learns from its own prediction error |
 | `colony.py` | Many of them: energy from being used, sleep, division, winters |
+| `divide.py` | Division as an action that has to earn itself |
 | `real.py` | The same wiring on recorded Kalshi prices: `power`, then `score` |
 | `SPEC.md` | What the institution must always do, and what would prove each rule broken |
 | `PLAN.md` | Rules for the first real test, fixed in advance |
@@ -20,4 +21,4 @@ No controller, no assigned jobs, no language models inside. Play money only; not
 Market data files (`*.jsonl`) are not published. `live.py snap` records your own.
 
 Known assumption: the 0.07 fee coefficient is unconfirmed.
-Needs: numpy, numba (and torch for `adapt.py`).
+Needs: numpy, numba, scipy (and torch for `adapt.py`).

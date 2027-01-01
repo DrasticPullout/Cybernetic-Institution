@@ -59,3 +59,28 @@ Recorded prices, invented outcomes, play money. Six evolved lineages per variant
 - **Few false beliefs:** with no edge to find, no community out of 2,400 doubled its money.
 
 Not separated: every variant, `numb` included, still pays costs, can die, and cannot bet money it lacks. Only the *feeling* was removed, not the consequence.
+
+## Results from `cell.py` and `colony.py` (added 2027-01-01)
+Simulated worlds, play money, rules fixed before each first run. Each cell is a small state-space world model: sense, estimate, predict, act, update from prediction error.
+
+**One cell: passed all three rules** (400 paired worlds each).
+- It earned more than the old two-guess cell at every speed of world: +142, +113 and +51.
+- With winters, learning what looking costs was worth +20.0 +/- 2.7.
+- It learned faster change in faster worlds: 0.0017, 0.0027, 0.0042, all starting from 0.005.
+- Acting only on its best guess, it rested all the time and learned nothing. Acting on imagined draws from its belief fixed that.
+- Weakness: with nothing to find, it lost 110 where resting would have lost 6.
+
+**The colony** (six batches of 50 paired worlds, with winters; an ability passes at 5 of 6 in both worlds). Started with $100.
+
+| Version | Patterns return | Patterns never return | Verdict |
+|---|---|---|---|
+| full | $325, all alive | $279, all alive | |
+| fixed 48 cells, no energy | $274, 71% alive, 6 of 6 | $229, 70% alive, 6 of 6 | energy and changing size pass, tested together |
+| fixed 200 cells, no energy | all dead, 6 of 6 | all dead, 6 of 6 | same |
+| wipes instead of sleeping | $305, 6 of 6 | $268, 3 of 6 | sleep fails the rule: it helped only where patterns return |
+| never divides | $322, 5 of 6 | $283, 2 of 6 | division fails |
+| no self: assumes looking costs | $318, 4 of 6 | $286, 2 of 6 | fails |
+
+- **Winter:** awake cells fell from 28 to 11 with no signal telling them to. They fell just as far when cells could not learn the cost.
+- **Nothing to find:** the full colony survived every world but shrank to $17.60. Both fixed versions always died.
+- **Limits of this test:** patterns are drawn independently, so a good cell's neighbours are no better than chance. Division had nothing to inherit. The fixed versions lack both energy and changing size, so those two are not separated.

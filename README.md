@@ -9,6 +9,7 @@ No controller, no assigned jobs, no language models inside. Play money only; not
 | `cell.py` | One cell as a small world model that learns from its own prediction error |
 | `colony.py` | Many of them: energy from being used, sleep, division, winters |
 | `divide.py` | Division as an action that has to earn itself |
+| `three.py` | Three capable cells with jobs, against one cell and the tiny colony |
 | `real.py` | The same wiring on recorded Kalshi prices: `power`, then `score` |
 | `SPEC.md` | What the institution must always do, and what would prove each rule broken |
 | `PLAN.md` | Rules for the first real test, fixed in advance |

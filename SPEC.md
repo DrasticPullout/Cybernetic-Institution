@@ -101,3 +101,18 @@ Simulated, play money, rules fixed before the first run. Dividing is an action: 
 
 - The written rule reached about the same result with a third of the divisions (14, not 47). Selection pays for its mistakes.
 - **Open problem:** the colony stays small, about 12 cells, and does 15% of the worthwhile work. It barely shrinks when work is quiet. Slower credit, bigger reserves and more chances to divide did not fix it (60 worlds each).
+
+## Results from `three.py` (added 2027-01-01)
+Simulated, play money, rules fixed before the first run. Half the patterns are products of two readings. 300 paired worlds, started with $50. A capable cell watches up to 8 markets a step and tests several ideas on each. `one` has the capacity of all three.
+
+| Version | Ends with | Worthwhile work done | Plain / combined patterns known |
+|---|---|---|---|
+| one cell, all jobs | $9,230 | 65% | 75% / 75% of the time |
+| three cells, jobs earned | $5,453 | 38% | 64% / 54% |
+| three cells, one job each for life | $3,431 | 23% | 85% / 73% |
+| colony of tiny cells | $256 | 2% | |
+
+- Each row beat every row below it in 6 of 6 batches.
+- Fixed jobs knew the plain patterns most often but had only one trader to use them. Earned jobs drifted to 1.8 traders, 0.6 explorers, 0.5 players.
+- With one cell disabled halfway: earned jobs $4,662, fixed jobs $2,591 (6 of 6).
+- **Limits:** `one` shares its capacity between jobs freely, pays to be awake once, and has no coordination to do, so it was favoured by construction. The tiny colony has far less capacity and tests one idea per cell. This shows that capability per cell and freely moving capacity matter. It does not show that one cell wins when the work exceeds what one can hold, or when one can fail.

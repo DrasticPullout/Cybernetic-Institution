@@ -51,6 +51,7 @@ def life(v, hurt, seed, t):
             for h in range(H): P[k, h] = min(P0, P[k, h] + .0004); pi[k, h] = 1 / (1 + math.exp(-max(-30., min(30., l0 + .5 * (w[k, h] ** 2 / P[k, h] - math.log(P0 / P[k, h]))))))
             best[k] = np.argmax(pi[k] * np.abs(w[k])); two = 1 if pat[i, k] & (pat[i, k] - 1) else 0; hv[two] += 1; kn[two] += MASK[best[k]] == pat[i, k] and pi[k, best[k]] > .5
             if pay(t, eff[i, k]) > price: worth += load[i, k]
+        left = 0
         for turn in range(2):                                              # trading first, then searching
             for c_ in range(nc):
                 if not alive[c_]: continue

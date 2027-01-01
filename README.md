@@ -5,6 +5,7 @@ No controller, no assigned jobs, no language models inside. Play money only; not
 | File | What it is |
 |---|---|
 | `tiny.py` | Current design: one raw input, one neighbour, own memory |
+| `real.py` | The same wiring on recorded Kalshi prices: `power`, then `score` |
 | `PLAN.md` | Rules for the first real test, fixed in advance |
 | `live.py` | `snap` records live Kalshi prices, `settle` scores them a day past due |
 | `evo.py` | Evolved response rules, with and without injuries |
